@@ -43,7 +43,9 @@ Then split the fixes. A quick win is a change to copy, spacing, color, size, or 
 
 ### 6. Write the report
 
-Use the report template in `design-framework.md`. Open with the brief so the reader can check the assumptions behind each severity. Run the prose through `humanizer.md` before delivering; element names, values, rule names, and hex codes stay exact.
+Use the report template in `design-framework.md`. Open with the brief so the reader can check the assumptions behind each severity.
+
+The executive summary is exactly three sentences: the strength, the biggest bottleneck, and what it costs the primary goal. Readers who stop there need the one bottleneck that matters most, not a list. A second serious problem goes in the Critical table, not in a fourth sentence; count the sentences before delivering. Run the prose through `humanizer.md` before delivering; element names, values, rule names, and hex codes stay exact.
 
 Write it to the `ux-audit` key path (see `artifact-paths.md`) when the user wants a file, and always give the executive summary and the Critical table in the reply.
 

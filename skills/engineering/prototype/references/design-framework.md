@@ -19,7 +19,7 @@ Every design decision and every finding is judged against four facts. Collect th
 
 ## 2. The principles
 
-Every finding cites one specific rule from this list. Cite the most specific rule that explains the problem; add a second only when it changes the fix.
+Every finding cites one specific rule from this list, by name: "H5 Error prevention", "Hick's Law", "WCAG 2.5.8 Target Size (Minimum)", "Typography: 16px body on mobile". Cite the most specific rule that explains the problem; add a second only when it changes the fix.
 
 ### Nielsen's 10 usability heuristics
 
@@ -68,7 +68,7 @@ Every finding cites one specific rule from this list. Cite the most specific rul
 | 1.3.1 Info and Relationships, 3.3.2 Labels or Instructions | Every input has a visible label; a placeholder is not a label. |
 | 3.3.1 Error Identification | Errors are described in text and tied to their field. |
 | 2.1.1 Keyboard, 2.4.7 Focus Visible | Everything works by keyboard and the focused element is visible. |
-| Touch target size | The bar is 44x44px (WCAG 2.5.5, Apple HIG). WCAG 2.5.5 is AAA in 2.1; the AA floor in WCAG 2.2 (2.5.8) is 24x24px. Below 24px is Critical; 24px to 43px is Major on touch platforms and Minor on desktop. |
+| 2.5.5 Target Size, 2.5.8 Target Size (Minimum) | The bar is 44x44px (WCAG 2.5.5, Apple HIG). WCAG 2.5.5 is AAA in 2.1; the AA floor in WCAG 2.2 (2.5.8) is 24x24px. Below 24px is Critical; 24px to 43px is Major on touch platforms and Minor on desktop. |
 
 When a hex value is available, compute the contrast ratio and quote it (`#9a9a9a on #ffffff is 2.8:1`). A known passing gray on white is `#767676` (4.54:1).
 
@@ -100,7 +100,7 @@ Evidence: <screenshot / wireframe / URL / code paths>
 
 ## Executive summary
 
-<2 to 3 sentences: what the interface does well, and the biggest bottleneck against the primary goal.>
+<Exactly 3 sentences. 1: the strongest thing about the interface. 2: the biggest bottleneck. 3: what that bottleneck costs the primary goal. Every other problem goes in the tables, even a Critical one.>
 
 ## Prioritized findings
 
