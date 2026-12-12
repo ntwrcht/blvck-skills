@@ -111,6 +111,7 @@ get_shared_refs() {
     triage)                       echo "artifact-paths.md" ;;
     setup-context)                echo "artifact-paths.md asking-the-user.md" ;;
     research)                     echo "artifact-paths.md humanizer.md" ;;
+    prototype)                    echo "artifact-paths.md humanizer.md" ;;
     to-questionnaire)             echo "artifact-paths.md asking-the-user.md humanizer.md" ;;
     doc-coauthoring)              echo "asking-the-user.md humanizer.md" ;;
     prioritize)                   echo "artifact-paths.md humanizer.md" ;;

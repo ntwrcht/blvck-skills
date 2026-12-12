@@ -30,6 +30,7 @@ A project can override either root, or override an individual key, in `.context/
 | `diagrams-dir` | code-to-docs | `docs/diagrams/` (one file per diagram inside) | docs_root | already slug'd |
 | `runbook` | code-to-docs | `docs/runbooks/<slug>.md` | docs_root | slug'd (one per procedure) |
 | `doc-audit` | code-to-docs | `.context/doc-audit/<slug>.md` | context_root | slug'd |
+| `ux-audit` | prototype | `.context/ux-audit/<slug>.md` | context_root | slug'd (one per screen or flow audited) |
 | `user-docs` | write-user-docs | `docs/user/<slug>.md` | docs_root | slug'd (one per manual, guide, or tutorial) |
 | `research` | research | `docs/research/<slug>.md` | docs_root | slug'd (one per question investigated) |
 | `questionnaire` | to-questionnaire | `docs/questionnaires/<slug>.md` | docs_root | slug'd (one per recipient and topic) |
@@ -41,7 +42,7 @@ A project can override either root, or override an individual key, in `.context/
 
 `research` uses `docs_root` because a cited findings file stays valuable long after the question that prompted it — it is the kind of thing a future reader wants, unlike a one-shot work list. `questionnaire` likewise: the answers that come back are a primary source worth keeping beside the decision they informed. `discovery` and `priorities` likewise: synthesized user evidence and a ranking with its assumptions ledger are both things a future reader reopens to ask why a decision was made. `migration-plan` likewise: the plan carries the validation table with its observed values and the decision log, which is what gets reopened after cutover when a shape or a key is questioned.
 
-`architecture` is deliberately separate from `design`: `design` holds the forward-looking design doc `grilling` produces before code exists, while `architecture` holds the description of a system as it is actually built, extracted from the code. `doc-audit` uses `context_root` because an audit report is a work list consumed once and then acted on, not a durable artifact — the same reasoning as `scrutiny` and `security-findings`. `diagrams-dir` is directory-shaped rather than slug'd because one documented system normally yields several diagrams at different C4 levels.
+`architecture` is deliberately separate from `design`: `design` holds the forward-looking design doc `grilling` produces before code exists, while `architecture` holds the description of a system as it is actually built, extracted from the code. `doc-audit` uses `context_root` because an audit report is a work list consumed once and then acted on, not a durable artifact — the same reasoning as `scrutiny` and `security-findings`, and as `ux-audit`. `diagrams-dir` is directory-shaped rather than slug'd because one documented system normally yields several diagrams at different C4 levels.
 
 `adr-dir` uses `context_root`, not `docs_root`, even though ADRs are durable/reviewable — this matches the existing `adr/` domain in `setup-context`'s own domain reference (same `NNNN-short-title.md` numbering `domain-modeling` uses) and the majority of skills that already read `.context/adr/`.
 
