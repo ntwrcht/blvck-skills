@@ -43,12 +43,12 @@ Branch on `code`, never on `message`. Messages change between Postgres and Postg
 | `23503` | Foreign key violation | "The referenced item no longer exists." |
 | `23514` | Check constraint | Message specific to the named constraint |
 | `23502` | Not-null violation | "A required field is missing." |
-| `42501` | Insufficient privilege | **RLS denial** — "You do not have access." |
+| `42501` | Insufficient privilege | Missing table `GRANT` (new tables since 2026) or an RLS denial on a write. "You do not have access." |
 | `40001` | Serialization failure | Retryable |
 | `57014` | Statement timeout | Retryable, or the query needs an index |
 | `P0001` | `raise exception` | Your own message from a function |
 
-`42501` on a write and an **empty array** on a read are the same thing: RLS said no. The read case is the confusing one — it looks like an empty table.
+When `42501` hits every request to a new table, the table lacks grants, not policies: the error hint names the missing `GRANT` (see `references/rls-policies.md`). Otherwise, `42501` on a write and an **empty array** on a read are the same thing: RLS said no. The read case is the confusing one — it looks like an empty table.
 
 ---
 

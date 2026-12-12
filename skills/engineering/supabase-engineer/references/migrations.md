@@ -20,6 +20,7 @@ create table public.posts (
   created_at timestamptz not null default now()
 );
 
+grant select, insert, update, delete on public.posts to authenticated, service_role;
 alter table public.posts enable row level security;
 
 create policy "users read own posts"
@@ -30,11 +31,13 @@ create index posts_author_id_idx on public.posts (author_id);
 ```
 
 ```bash
-supabase migration up          # apply pending migrations locally
-supabase db reset              # drop, re-apply everything, re-seed
-supabase migration list        # compare local and remote state
-supabase db push               # apply to the linked remote project
+supabase migration up                    # apply pending migrations locally
+supabase db reset                        # drop, re-apply everything, re-seed
+supabase migration list --remote         # compare local and remote state
+supabase db push --remote --yes          # apply to the linked remote project
 ```
+
+CLI v3 (since 2026-11) runs every database command against the local stack unless `--remote` is passed, and asks for confirmation before changing a hosted project. CI passes `--yes`; an agent asks the user before adding `--yes` to any hosted command. `--linked`, `--project-ref`, `--db-url`, and `--local` are deprecated.
 
 `supabase db reset` is the real test. It proves the migration history builds a working database from nothing, which is what CI and a new teammate will do.
 
@@ -66,23 +69,12 @@ create table public.posts (
 ```
 
 ```bash
-supabase stop
-supabase db diff -f add_post_summary     # generates the migration
-supabase start
-supabase migration up
+supabase db schema declarative sync -f add_post_summary            # generates and applies the migration locally
+supabase db schema declarative sync -f add_post_summary --no-apply # generate only
+supabase db schema declarative generate --remote                   # bootstrap schemas/ from an existing project
 ```
 
-Files run in lexicographic order; number them, or set the order explicitly:
-
-```toml
-# supabase/config.toml
-[db.migrations]
-schema_paths = [
-  "./schemas/01_extensions.sql",
-  "./schemas/02_types.sql",
-  "./schemas/*.sql",
-]
-```
+In CLI v3, plain `supabase db diff` no longer reads `supabase/schemas/`. The default diff engine (pg-delta) orders schema files itself and ignores `schema_paths`. Branching does not apply declarative files: commit the generated migrations.
 
 **The diff engine does not capture everything.** These still need hand-written migrations:
 
@@ -153,7 +145,7 @@ await supabaseAdmin.auth.admin.createUser({
 |---|---|
 | Supabase Branching | Per-PR ephemeral database, migrations applied automatically |
 | Separate projects | dev / staging / prod as distinct projects |
-| Local only | Solo work; `supabase db push` to a single remote |
+| Local only | Solo work; `supabase db push --remote` to a single remote |
 
 Whichever is used, migrations run in the same order everywhere. Environment differences belong in config and secrets, never in divergent schema.
 
@@ -176,7 +168,7 @@ jobs:
       - run: supabase start
       - run: supabase db reset            # migrations build from scratch
       - run: supabase test db             # pgTAP, including RLS policy tests
-      - run: supabase gen types typescript --local > /tmp/types.ts
+      - run: supabase gen types typescript > /tmp/types.ts   # local by default in CLI v3
       - run: diff -q /tmp/types.ts lib/database.types.ts   # committed types are current
 
       - name: Fail on tables without RLS
@@ -190,7 +182,7 @@ jobs:
 
 The last two steps are the ones worth adding first: they catch stale generated types and the unprotected-table mistake, which are the two failures that survive review most often.
 
-Production deploys run `supabase db push`, gated on the above and on a backup.
+Production deploys run `supabase db push --remote --yes` from CI, gated on the above and on a backup. Supabase Branching runs each migration in one transaction, so `create index concurrently` fails there; use a plain index or a separate manual step.
 
 ---
 

@@ -77,7 +77,7 @@ select cron.schedule(
     url     := 'https://<ref>.supabase.co/functions/v1/send-digest',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || vault.read_secret('edge_secret_key')
+      'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'edge_secret_key')
     ),
     body    := '{}'::jsonb,
     timeout_milliseconds := 5000
@@ -148,7 +148,8 @@ begin
       perform net.http_post(
         url     := 'https://<ref>.supabase.co/functions/v1/send-email',
         headers := jsonb_build_object('Content-Type','application/json',
-                                      'Authorization','Bearer ' || vault.read_secret('edge_secret_key')),
+                                      'apikey', (select decrypted_secret from vault.decrypted_secrets
+                                                 where name = 'edge_secret_key')),
         body    := msg.message
       );
       perform pgmq.delete('email_jobs', msg.msg_id);

@@ -97,7 +97,13 @@ if (!key) return Response.json({ error: 'misconfigured' }, { status: 500 })
 
 Locally, `supabase/functions/.env` — gitignored.
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` / publishable, `SUPABASE_SERVICE_ROLE_KEY` / secret, and `SUPABASE_DB_URL` are injected automatically.
+Injected automatically: `SUPABASE_URL`, `SUPABASE_DB_URL`, `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS` (JSON maps of named keys), and `SUPABASE_JWKS`. `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are legacy names, retired with the legacy keys in early 2027; flag them in review. Prefer `withSupabase`, which reads the right key for you:
+
+```ts
+const secretKey = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default']
+```
+
+Custom secret names cannot start with `SUPABASE_`.
 
 ---
 
@@ -168,7 +174,7 @@ supabase functions serve --inspect-mode brk          # debugger
 
 ```bash
 supabase login
-supabase link --project-ref <ref>
+supabase link                                        # pick the project; --project-ref is deprecated in CLI v3
 supabase functions deploy send-welcome-email
 supabase functions deploy                            # all
 supabase functions delete old-function
@@ -179,7 +185,7 @@ In CI:
 
 ```yaml
 - uses: supabase/setup-cli@v1
-- run: supabase functions deploy --project-ref ${{ secrets.PROJECT_REF }}
+- run: supabase functions deploy --remote=${{ secrets.PROJECT_REF }} --yes
   env:
     SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 ```
@@ -201,11 +207,13 @@ select net.http_post(
   url     := 'https://<ref>.supabase.co/functions/v1/send-welcome-email',
   headers := jsonb_build_object(
     'Content-Type', 'application/json',
-    'Authorization', 'Bearer ' || current_setting('app.settings.secret_key')
+    'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'edge_secret_key')
   ),
   body    := jsonb_build_object('email', new.email)
 ) as request_id;
 ```
+
+Send the secret key in `apikey`, not `Authorization: Bearer`: the new keys are not JWTs. The target function uses `withSupabase({ auth: 'secret' })` with `verify_jwt = false`.
 
 `net.http_post` is asynchronous and fire-and-forget — it returns a request id, not a response. Never treat it as a synchronous call, and never let a trigger block on HTTP.
 

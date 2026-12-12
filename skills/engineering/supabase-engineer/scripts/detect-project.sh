@@ -9,6 +9,8 @@ ROOT="${1:-.}"
 PKG="$ROOT/package.json"
 SUPA_DIR="$ROOT/supabase"
 CONFIG="$SUPA_DIR/config.toml"
+# CLI 3.4+ creates config.jsonc for new projects; the keys are the same.
+[[ ! -f "$CONFIG" && -f "$SUPA_DIR/config.jsonc" ]] && CONFIG="$SUPA_DIR/config.jsonc"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -104,22 +106,22 @@ fi
 
 PGTAP_TESTS=$(count_files "$SUPA_DIR/tests" "*.sql")
 
-# ── config.toml ───────────────────────────────────────────────────────────────
+# ── config.toml / config.jsonc ───────────────────────────────────────────────────────────────
 
 EXPOSED_SCHEMAS="___"
 DB_MAJOR="___"
 SITE_URL="___"
 if [[ -f "$CONFIG" ]]; then
-  EXPOSED_SCHEMAS=$(grep -E '^\s*schemas\s*=' "$CONFIG" 2>/dev/null | head -1 \
-    | sed 's/.*=\s*//' | tr -d '"' || echo "___")
+  EXPOSED_SCHEMAS=$(grep -E '^\s*"?schemas"?\s*[=:]' "$CONFIG" 2>/dev/null | head -1 \
+    | sed -E 's/^[^=:]*[=:][[:space:]]*//; s/,[[:space:]]*$//' | tr -d '"' || echo "___")
   [[ -z "$EXPOSED_SCHEMAS" ]] && EXPOSED_SCHEMAS="___"
 
-  DB_MAJOR=$(grep -E '^\s*major_version\s*=' "$CONFIG" 2>/dev/null | head -1 \
-    | sed 's/.*=\s*//' | tr -d '" ' || echo "___")
+  DB_MAJOR=$(grep -E '^\s*"?major_version"?\s*[=:]' "$CONFIG" 2>/dev/null | head -1 \
+    | sed -E 's/^[^=:]*[=:][[:space:]]*//; s/,[[:space:]]*$//' | tr -d '" ' || echo "___")
   [[ -z "$DB_MAJOR" ]] && DB_MAJOR="___"
 
-  SITE_URL=$(grep -E '^\s*site_url\s*=' "$CONFIG" 2>/dev/null | head -1 \
-    | sed 's/.*=\s*//' | tr -d '"' || echo "___")
+  SITE_URL=$(grep -E '^\s*"?site_url"?\s*[=:]' "$CONFIG" 2>/dev/null | head -1 \
+    | sed -E 's/^[^=:]*[=:][[:space:]]*//; s/,[[:space:]]*$//' | tr -d '"' || echo "___")
   [[ -z "$SITE_URL" ]] && SITE_URL="___"
 fi
 
@@ -207,9 +209,9 @@ fi
 
 RLS_POSTURE="___"
 if [[ -d "$SUPA_DIR" ]]; then
-  tables=$(grep -rhoiE 'create table (if not exists )?(public\.)?[a-z_]+' "$SUPA_DIR" 2>/dev/null | wc -l | tr -d ' ')
-  enables=$(grep -rhoiE 'enable row level security' "$SUPA_DIR" 2>/dev/null | wc -l | tr -d ' ')
-  policies=$(grep -rhoiE 'create policy' "$SUPA_DIR" 2>/dev/null | wc -l | tr -d ' ')
+  tables=$({ grep -rhoiE 'create table (if not exists )?(public\.)?[a-z_]+' "$SUPA_DIR" 2>/dev/null || true; } | wc -l | tr -d ' ')
+  enables=$({ grep -rhoiE 'enable row level security' "$SUPA_DIR" 2>/dev/null || true; } | wc -l | tr -d ' ')
+  policies=$({ grep -rhoiE 'create policy' "$SUPA_DIR" 2>/dev/null || true; } | wc -l | tr -d ' ')
   if [[ "$tables" != "0" ]]; then
     RLS_POSTURE="$tables create-table, $enables enable-RLS, $policies policies (verify against the live database)"
   fi

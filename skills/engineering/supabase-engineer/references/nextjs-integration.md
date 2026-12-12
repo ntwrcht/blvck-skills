@@ -41,12 +41,14 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           response = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           )
+          // Cache-Control/Expires/Pragma so a CDN never caches a session cookie
+          Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value))
         },
       },
     }
@@ -216,10 +218,11 @@ export function LivePosts({ initial }: { initial: Post[] }) {
 
   useEffect(() => {
     const supabase = createClient()
+    // Fed by a realtime.broadcast_changes trigger; see references/realtime.md
     const channel = supabase
-      .channel('posts-changes')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' },
-        payload => setPosts(prev => [payload.new as Post, ...prev]))
+      .channel('posts', { config: { private: true } })
+      .on('broadcast', { event: 'INSERT' },
+        ({ payload }) => setPosts(prev => [payload.record as Post, ...prev]))
       .subscribe()
 
     return () => { supabase.removeChannel(channel) }

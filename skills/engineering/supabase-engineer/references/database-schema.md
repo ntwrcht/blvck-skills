@@ -18,6 +18,7 @@ create table public.posts (
   updated_at  timestamptz not null default now()
 );
 
+grant select, insert, update, delete on public.posts to authenticated, service_role;
 alter table public.posts enable row level security;
 
 create index posts_author_id_idx on public.posts (author_id);
@@ -26,7 +27,7 @@ create index posts_status_published_idx on public.posts (status, published_at de
 comment on table public.posts is 'User-authored blog posts.';
 ```
 
-Every new table needs `enable row level security` in the same migration. Splitting it into a follow-up migration means production runs unprotected in between.
+Every new table needs its grants and `enable row level security` in the same migration. Without grants, new `public` tables are unreachable from the Data API (`42501`); see `references/rls-policies.md`. Splitting RLS into a follow-up migration means production runs unprotected in between.
 
 ---
 

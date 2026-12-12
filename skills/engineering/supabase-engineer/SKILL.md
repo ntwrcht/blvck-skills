@@ -11,7 +11,7 @@ Guide Supabase work with senior engineering judgment: the database is the author
 
 Use this skill for Supabase work: schema and migrations, RLS policies, auth and sessions, PostgREST queries and mutations, SQL functions and triggers, storage buckets, realtime channels, Edge Functions, vector search, type generation, local development, performance tuning, tests, reviews, and backend architecture decisions.
 
-Use a narrower skill when the request is mainly about generic debugging, security review, analytics, TDD workflow, or stakeholder communication and Supabase is only incidental. When the open question is a module's interface, depth, or seam placement rather than anything Supabase-specific, use `codebase-design` — this skill brings the Supabase conventions, that one brings the design. Use `next-engineer` for Next.js rendering, routing, and caching concerns; this skill covers the Supabase half of that stack.
+Use a narrower skill when the request is mainly about generic debugging, security review, analytics, TDD workflow, or stakeholder communication and Supabase is only incidental. When the open question is a module's interface, depth, or seam placement rather than anything Supabase-specific, use `codebase-design` — this skill brings the Supabase conventions, that one brings the design. Use `next-engineer` for Next.js rendering, routing, and caching concerns; this skill covers the Supabase half of that stack. Use `vercel-engineer` for the Vercel side of a deployment; connection pooling to Supabase stays here. When Supabase's own plugin or skills (`supabase/agent-skills`) are installed, they and the Supabase MCP server can run project operations; this skill keeps schema, RLS, and code judgment and the confirmation rule above.
 
 ## Artifacts
 
@@ -37,9 +37,10 @@ Answer conceptual and architecture questions directly as prose with tradeoffs, a
 
 ## Engineering Defaults
 
+- Grant table privileges explicitly in the same migration that creates a table (`grant ... on public.t to authenticated`): since 2026, new `public` tables are not exposed to the Data API automatically and fail with `42501` until granted. Say so when writing a new table.
 - Enable RLS on every table in an exposed schema, including join tables and lookup tables, and write policies per operation with an explicit `TO authenticated` or `TO anon`.
 - Wrap auth helpers in a subquery — `(select auth.uid()) = user_id` — and index every column a policy filters on; the unwrapped form re-evaluates per row.
-- Keep the secret (`service_role`) key server-side only. It bypasses RLS, so treat any code path holding it as fully privileged.
+- Keep the secret (`service_role`) key server-side only. It bypasses RLS, so treat any code path holding it as fully privileged. New keys are not JWTs: send them in the `apikey` header, never `Authorization: Bearer`.
 - Use `getClaims()` to verify a session server-side; never authorize on `getSession()`, whose user object is not revalidated.
 - Generate types from the database and pass them to the client generic rather than hand-writing row interfaces.
 - Put multi-statement or privileged logic in a `security definer` function with `set search_path = ''`, and grant execute deliberately.
@@ -50,12 +51,18 @@ Answer conceptual and architecture questions directly as prose with tradeoffs, a
 
 | Area | Current | Notes |
 |---|---|---|
-| API keys | `sb_publishable_…` / `sb_secret_…` | Replace legacy `anon` / `service_role` JWTs, deprecated end of 2026 |
+| API keys | `sb_publishable_…` / `sb_secret_…` | Replace legacy `anon` / `service_role` JWTs; retirement in early 2027. Migration steps in `references/client-setup.md` |
+| Data API grants | Explicit `GRANT` per new table | New `public` tables stopped being auto-exposed (all projects since 2026-10-30) |
+| Supabase CLI | v3 | Local by default; hosted commands need `--remote` and confirm, or `--yes`. Declarative schemas use `db schema declarative sync` |
 | Server auth | `@supabase/ssr` with `getAll`/`setAll` cookies | Supersedes `@supabase/auth-helpers-*`; per-cookie `get`/`set`/`remove` is removed |
 | Session verification | `getClaims()` | Verifies the JWT locally against JWKS; `getUser()` costs a network call, `getSession()` is not for authorization |
-| Edge Functions | `withSupabase` from `npm:@supabase/server` | Declares an `auth` mode and hands back a scoped client on `ctx` |
+| Edge Functions | `withSupabase` from `npm:@supabase/server@1` | Declares an `auth` mode and hands back a scoped client on `ctx`. Env keys are `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS`; `SUPABASE_SERVICE_ROLE_KEY` is legacy |
 
-Ask before defaulting when the key naming, client library, or RLS posture is unclear and the choice affects generated code.
+Ask before defaulting when the key naming, client library, or RLS posture is unclear and the choice affects generated code. `references/stack-facts.md` lists the dated 2025-2026 changes; check one with the page's `.md` URL on supabase.com/docs when tools allow.
+
+## Hosted Project Safety
+
+Ask the user before any command that changes a hosted project: `supabase db push --remote`, adding `--yes`, `supabase functions deploy` to a remote, `config push`, branch merges, key deactivation, and writes through the Supabase MCP server (`apply_migration`, `execute_sql`). A direct request for that exact action is the confirmation. Prefer a development branch or the local stack, and use the MCP server in read-only mode against production.
 
 ## Output Shape
 

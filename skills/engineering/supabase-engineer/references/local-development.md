@@ -44,9 +44,13 @@ Never change the schema in Studio and move on. Studio edits are real, but they l
 supabase db diff -f captured_changes     # generate a migration from local drift
 ```
 
+In a declarative project, capture changes with `supabase db schema declarative sync` instead (see `references/migrations.md`).
+
 ---
 
 ## `config.toml`
+
+Projects initialized with CLI 3.4+ get `supabase/config.jsonc` instead; the keys are the same. `supabase config validate` checks either file, and `[inbucket]` is now `[local_smtp]`.
 
 ```toml
 project_id = "my-app"
@@ -99,13 +103,15 @@ Commit `config.toml`. It is how the whole team gets the same local environment.
 
 ```bash
 supabase login
-supabase link --project-ref <ref>
+supabase link                              # choose the project
 
-supabase db pull                 # pull remote schema into a migration
-supabase db push                 # apply local migrations to remote
-supabase migration list          # compare local and remote history
-supabase db diff --linked        # what differs from the remote
+supabase db pull baseline --remote         # pull remote schema into a migration
+supabase db push --remote --yes            # apply local migrations to remote
+supabase migration list --remote           # compare local and remote history
+supabase gen types typescript --remote > lib/database.types.ts
 ```
+
+CLI v3 targets the local stack unless `--remote` is given, and confirms before changing a hosted project. Ask the user before passing `--yes` to any hosted command.
 
 `supabase db pull` is how to adopt an existing project that was built in the dashboard: it captures the current schema as a baseline migration. Do that once, then stop editing in the dashboard.
 

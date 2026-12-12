@@ -17,6 +17,26 @@ The Supabase-specific facts a task must establish before generating code. The sh
 
 A project on `@supabase/auth-helpers` needs different client code than one on `@supabase/ssr`, and the two do not mix.
 
+## Checked 2026-12-12: Changes That Outdate Older Advice
+
+| Change | Since |
+|---|---|
+| Supavisor session mode removed from port 6543; 6543 is transaction mode only, session mode is 5432 | 2025-02 |
+| `auth`, `storage`, and `realtime` schemas locked: no custom tables, functions, or indexes there | 2025-04 / 2026-07 |
+| New projects on Postgres 17; `timescaledb`, `plv8`, and `pgjwt` are gone (use `pg_partman` for time partitions) | 2025-05 |
+| Publishable and secret keys; asymmetric JWT signing keys default for new projects; `getClaims()` | 2025-06 to 2025-10 |
+| `pg_graphql` no longer enabled by default; introspection off from 1.6.0 | 2026 |
+| OpenAPI spec at `/rest/v1/` refused for the publishable or anon key | 2026-04 |
+| New `public` tables need explicit `GRANT`s to reach the Data API | 2026-05 (new) / 2026-10-30 (all) |
+| `@supabase/server` (`withSupabase`) is the Edge Functions default; `Deno.serve` with hand-built clients is the old pattern | 2026-05 |
+| Extension version pinning in `create extension` is ignored | 2026-08 |
+| CLI v3: local by default, `--remote`, `--yes`, `db schema declarative sync`; `config.jsonc` for new projects | 2026-11 |
+| Legacy `anon` / `service_role` keys retire in early 2027 (previously "end of 2026") | 2026-11 |
+| supabase-js needs Node 22+ (Node 20 dropped in 2.110.0) | 2026-05 |
+| Realtime Broadcast Replay GA | 2026-12-11 |
+
+When a fact here matters to the answer and tools allow, confirm it with the page's `.md` URL on supabase.com/docs or `supabase.com/changelog.md`. When they do not, use this table and give its check date.
+
 ## Read the Schema Before Writing Code
 
 Unlike a frontend project, the authoritative context here is in SQL, not in `package.json`. Read these before proposing any change:
@@ -44,6 +64,7 @@ A non-empty result means existing tables are already exposed. That is worth rais
 Offer to update the relevant `.context/` domain file when the user mentions or the repo shows:
 
 - Migration from `@supabase/auth-helpers` to `@supabase/ssr`
+- A Supabase CLI major upgrade, or `config.toml` replaced by `config.jsonc`
 - Adoption of the new `sb_publishable_` / `sb_secret_` key format
 - A move to declarative schemas
 - A new auth provider, or a custom access token hook

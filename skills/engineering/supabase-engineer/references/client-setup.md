@@ -19,7 +19,19 @@ Supabase is mid-transition between two key formats:
 | `sb_publishable_…` | `anon` (a JWT) | Public. Ships to browsers. Safe only because RLS is enforced. |
 | `sb_secret_…` | `service_role` (a JWT) | Privileged. Bypasses RLS entirely. |
 
-Legacy `anon` and `service_role` keys still work but are deprecated at the end of 2026. New projects should use the new format; existing projects can migrate gradually since both work simultaneously.
+Legacy `anon` and `service_role` keys still work but are deprecated, with retirement in early 2027 (the docs moved the date from "end of 2026" in November 2026). New projects should use the new format; existing projects can migrate gradually since both work simultaneously.
+
+The new keys are not JWTs. Send them in the `apikey` header, never as `Authorization: Bearer`; that header is for user access tokens.
+
+### Migrating off the legacy keys
+
+1. Create the publishable and secret keys (named `default`) in Settings > API Keys.
+2. Switch browser and mobile code to the publishable key.
+3. Switch server code to the secret key (`SUPABASE_SECRET_KEY`, never with a public prefix).
+4. Update Edge Functions to read `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS` or use `withSupabase`, and review each function's `verify_jwt` setting (see `references/edge-functions.md`).
+5. Update `pg_net` calls and database webhooks to send `'apikey', <secret key>` read from Vault, instead of `'Authorization', 'Bearer <service_role>'`.
+6. Search the code, CI secrets, and third-party integrations for the old keys: there is no usage indicator, so the search is the only check.
+7. Deactivate the legacy keys in the dashboard. Deactivation is reversible, so reactivate if something breaks.
 
 The new secret key format adds a User-Agent check and returns 401 if used from a browser — a backstop, not a reason to be careless.
 
@@ -77,7 +89,8 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
+          // headers carries Cache-Control/Expires/Pragma; the proxy applies them to the response
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)
@@ -135,10 +148,12 @@ const supabase = createServerClient(
       getAll() {
         return parseCookieHeader(request.headers.get('Cookie') ?? '')
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value, options }) =>
           responseHeaders.append('Set-Cookie', serializeCookieHeader(name, value, options))
         )
+        // Stops a CDN from caching a response that carries one user's session
+        Object.entries(headers ?? {}).forEach(([key, value]) => responseHeaders.set(key, value))
       },
     },
   }

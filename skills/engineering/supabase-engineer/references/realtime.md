@@ -10,6 +10,8 @@ Three features on one WebSocket connection. Choosing between them is mostly a sc
 
 **Prefer Broadcast over Postgres Changes for anything with real traffic.** Postgres Changes evaluates RLS for every subscribed client on every change, so cost grows with connections × changes. Broadcast from a trigger evaluates once and fans out.
 
+Broadcast Replay (GA 2026-12-11) lets a client that joins late fetch recent messages: send with `persist` (kept 72 hours by default), then join with `config: { private: true, broadcast: { replay: { since, limit } } }`. It works on private channels only and needs supabase-js 2.119 or later.
+
 ---
 
 ## Broadcast

@@ -6,6 +6,22 @@ A table in an exposed schema without RLS enabled is world-readable and world-wri
 
 ---
 
+## Grants Come First
+
+Access has two layers. Table privileges (`grant`) decide whether a role can touch the table at all; policies decide which rows. A missing grant fails with `42501` before any policy runs, so check grants before debugging a policy.
+
+Since 2026 (new projects from 2026-05-30, every existing project from 2026-10-30), new tables in `public` are no longer granted to `anon`, `authenticated`, and `service_role` automatically. A new table with correct policies but no grants is unreachable from supabase-js and returns `42501` with a hint naming the missing `GRANT`. Ship the grants in the same migration as the table:
+
+```sql
+grant select on public.posts to anon;                                   -- only if anonymous reads are intended
+grant select, insert, update, delete on public.posts to authenticated;
+grant select, insert, update, delete on public.posts to service_role;
+```
+
+Grant only what each role needs: no `anon` grant on a table only signed-in users read. A table that is dropped and recreated, or restored, loses its grants. Some older projects still auto-grant; check with the "default privileges" query on supabase.com/docs/guides/api/securing-your-api, and never rely on it in a migration.
+
+---
+
 ## Enabling
 
 ```sql
