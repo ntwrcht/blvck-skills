@@ -13,7 +13,7 @@ Use this skill for Next.js application work: routes, layouts, Server and Client 
 
 Use a narrower skill when the request is mainly about generic debugging, security review, analytics, TDD workflow, or stakeholder communication and Next.js is only incidental. When the open question is a module's interface, depth, or seam placement rather than anything Next.js-specific, use `codebase-design` — this skill brings the Next.js conventions, that one brings the design. Use `angular-engineer` for Angular work — the two do not overlap. Component, hook, state, Effect, and React Compiler rules inside a Next.js app go to `react-engineer`; this skill keeps the Next.js framework layer.
 
-Do not use this skill for Vercel platform behavior. When the Vercel plugin's skills (`vercel:nextjs` and its siblings) are installed, defer to them for deployment configuration, CDN and platform caching, firewall, storage, and AI SDK questions, and keep this skill for application code and project conventions.
+Do not use this skill for Vercel platform behavior: deployment configuration, functions settings, CDN and platform caching, firewall, storage, and cost go to `vercel-engineer`. This skill keeps application code and project conventions.
 
 ## Artifacts
 

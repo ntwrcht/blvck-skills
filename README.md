@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-informational)](.claude-plugin/plugin.json)
-[![Skills](https://img.shields.io/badge/skills-41-success)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-42-success)](#skill-catalog)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
 
 </div>
@@ -34,7 +34,7 @@ Install skills per project with the bundled installer, pull them with `npx skill
 
 ## Key Features
 
-- **41 production-ready skills** spanning daily engineering work (debugging, TDD, review, security) and product workflows (discovery synthesis, PRDs, prioritization, stories, stakeholder updates, plan interviews, Thai-language writing).
+- **42 production-ready skills** spanning daily engineering work (debugging, TDD, review, security) and product workflows (discovery synthesis, PRDs, prioritization, stories, stakeholder updates, plan interviews, Thai-language writing).
 - **Multi-CLI support** — one library installs into Claude Code, Codex, and Gemini CLI, each in its native format.
 - **Interactive installer with preset bundles** — curated *Project PM* and *Project Dev* scenarios for one-keystroke setup, or a custom picker across the full catalog.
 - **Safe, reversible installs** — every copied skill carries an ownership marker; the uninstaller only ever removes what the installer created.
@@ -69,6 +69,7 @@ Install skills per project with the bundled installer, pull them with `npx skill
 | [**MongoDB to TiDB Migration**](skills/engineering/mongodb-to-tidb-migration/SKILL.md) | Plans and executes a migration from MongoDB to TiDB: infers the source schema and access paths, maps document patterns to columns, JSON columns, and child tables, translates queries and updates to SQL, moves data with a bulk load and change-stream catch-up, and validates before cutover. Use when moving collections off MongoDB or Atlas onto TiDB or TiDB Cloud, converting embedded arrays and ObjectIds to relational tables, rewriting find and aggregate pipelines as SQL, or planning a document-store cutover. |
 | [**TDD**](skills/engineering/tdd/SKILL.md) | Develops behavior through red-green-refactor test slices that exercise public interfaces and real code paths. Use when adding features, fixing bugs with regression tests, shaping APIs through examples, or refactoring while preserving observable behavior. |
 | [**Triage**](skills/engineering/triage/SKILL.md) | Triages tracker issues through canonical category and state roles, maintainer review, and durable handoff notes. Use when classifying bugs or enhancements, reviewing incoming issues, preparing AFK-agent briefs, requesting reporter info, or managing issue workflow. |
+| [**Vercel Engineer**](skills/engineering/vercel-engineer/SKILL.md) | Builds, configures, reviews, and debugs projects deployed on Vercel using current vercel.com guidance: project config, Vercel Functions on Fluid compute, CDN caching, environments and secrets, CI/CD, release safety, security, and cost. Use when working on vercel.json or vercel.ts, function timeouts or regions, Cache-Control and ISR on Vercel, preview and production deployments, GitHub Actions deploys, cron jobs or Schedules, firewall and deployment protection, or Vercel bills and usage. |
 
 ### Productivity
 
