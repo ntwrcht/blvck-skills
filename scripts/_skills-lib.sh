@@ -90,6 +90,7 @@ get_shared_refs() {
   case "$skill_name" in
     angular-engineer)             echo "project-context.md git-workflow.md artifact-paths.md" ;;
     next-engineer)                echo "project-context.md git-workflow.md artifact-paths.md" ;;
+    react-engineer)               echo "project-context.md git-workflow.md artifact-paths.md" ;;
     strapi-engineer)              echo "project-context.md git-workflow.md artifact-paths.md" ;;
     supabase-engineer)            echo "project-context.md git-workflow.md artifact-paths.md" ;;
     tidb-engineer)                echo "project-context.md git-workflow.md artifact-paths.md" ;;
