@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-informational)](.claude-plugin/plugin.json)
-[![Skills](https://img.shields.io/badge/skills-42-success)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-43-success)](#skill-catalog)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
 
 </div>
@@ -34,7 +34,7 @@ Install skills per project with the bundled installer, pull them with `npx skill
 
 ## Key Features
 
-- **42 production-ready skills** spanning daily engineering work (debugging, TDD, review, security) and product workflows (discovery synthesis, PRDs, prioritization, stories, stakeholder updates, plan interviews, Thai-language writing).
+- **43 production-ready skills** spanning daily engineering work (debugging, TDD, review, security) and product workflows (discovery synthesis, PRDs, prioritization, stories, stakeholder updates, plan interviews, Thai-language writing).
 - **Multi-CLI support** — one library installs into Claude Code, Codex, and Gemini CLI, each in its native format.
 - **Interactive installer with preset bundles** — curated *Project PM* and *Project Dev* scenarios for one-keystroke setup, or a custom picker across the full catalog.
 - **Safe, reversible installs** — every copied skill carries an ownership marker; the uninstaller only ever removes what the installer created.
@@ -60,6 +60,7 @@ Install skills per project with the bundled installer, pull them with `npx skill
 | [**Python Engineer**](skills/engineering/python-engineer/SKILL.md) | Builds, modifies, reviews, and debugs Python projects with architecture, packaging, typing, testing, linting, async, data access, and reliability guidance. Use when working on Python application code, libraries, CLIs, services, tooling, refactors, test strategy, or code review. |
 | [**React Engineer**](skills/engineering/react-engineer/SKILL.md) | Builds, modifies, reviews, and debugs React web code using project conventions and current react.dev guidance: the Rules of React, state structure, Effects, React Compiler, Actions and forms, Suspense, and React 19 upgrades. Use when working on React components, hooks, state, Effects and their dependencies, refs, eslint-plugin-react-hooks warnings, performance, forms, data fetching, Vite or React Router apps, React version upgrades, or reviews of React code. |
 | [**Research**](skills/engineering/research/SKILL.md) | Investigates a question against high-trust primary sources in a background agent and captures the findings as a cited Markdown file. Use when a topic needs researching, docs or API facts need gathering, a library's real behaviour needs confirming, or reading legwork should run in the background while other work continues. |
+| [**Resolve Merge Conflicts**](skills/engineering/resolve-merge-conflicts/SKILL.md) | Resolves an in-progress git merge, rebase, or cherry-pick conflict from the recorded intent behind each side, runs the project's checks, and completes the operation. Use when git stopped with conflict markers, `git status` lists unmerged paths, or a rebase or cherry-pick is paused on a conflict. |
 | [**Scrutinize**](skills/engineering/scrutinize/SKILL.md) | Reviews a pasted diff, PR, plan, or design doc from an external verification stance, checking correctness, simpler alternatives, and rollout risk. Use when the user hands over a change to look over or poke holes in before merging, a plan to pressure-test, or code paths, edge cases, and tests to verify. |
 | [**Security Audit**](skills/engineering/security-audit/SKILL.md) | Reviews application security across code, APIs, authentication, tokens, secrets, dependencies, infrastructure, and compliance gaps. Use when asking whether code, an endpoint, or a JWT or session check is safe, or when assessing vulnerabilities, threat models, pentest findings, exploitability, or remediation plans. |
 | [**Strapi Engineer**](skills/engineering/strapi-engineer/SKILL.md) | Builds, modifies, reviews, and debugs Strapi applications across content types, controllers, services, routes, policies, lifecycle hooks, plugins, auth, GraphQL, and tests. Use when working on Strapi v4 or v5 backend code, project architecture, schema design, API behavior, or production workflow. |
